@@ -1,0 +1,9 @@
+apiVersion: v2
+name: cert-manager-homeserver
+description: Wrapper chart for cert-manager + Let's Encrypt ClusterIssuers on the k3s homeserver
+type: application
+version: 0.1.0
+dependencies:
+  - name: cert-manager
+    version: v1.21.3
+    repository: https://charts.jetstack.io

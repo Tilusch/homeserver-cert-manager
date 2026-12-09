@@ -1,0 +1,30 @@
+# Let's Encrypt ClusterIssuers rendered by templates/cluster-issuers.yaml
+letsencrypt:
+  email: til.heini@hotmail.com
+  ingressClassName: traefik     # HTTP-01 solver ingress class (k3s Traefik)
+  issuers:
+    letsencrypt-staging: https://acme-staging-v02.api.letsencrypt.org/directory
+    letsencrypt-prod: https://acme-v02.api.letsencrypt.org/directory
+
+# Everything under `cert-manager:` is passed to the upstream cert-manager chart.
+cert-manager:
+  crds:
+    enabled: true   # install the CRDs with the chart
+    keep: true      # never remove the CRDs (and with them all certificates) on uninstall
+
+  replicaCount: 1
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+
+  webhook:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+
+  cainjector:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+
+  prometheus:
+    enabled: false
