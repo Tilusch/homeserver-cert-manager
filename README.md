@@ -8,6 +8,19 @@ values.yaml                    # `letsencrypt:` issuer settings + upstream value
 templates/cluster-issuers.yaml # letsencrypt-staging + letsencrypt-prod, HTTP-01 through Traefik
 ```
 
+## First install
+
+cert-manager needs no Secret from you: it keeps its Let's Encrypt account key in a Secret it creates itself (`<issuer>-account-key`), and the ClusterIssuers need no credentials.
+
+1. The `cert-manager` Application in [homeserver-argocd](https://github.com/Tilusch/homeserver-argocd) installs this chart into the `cert-manager` namespace and renders the two ClusterIssuers. Push, and Argo CD does the rest.
+2. Wait for the pods and the issuers:
+   ```bash
+   kubectl -n cert-manager get pods
+   kubectl get clusterissuer
+   ```
+   Both issuers should show `READY=True`.
+3. Point an Ingress at an issuer with the `cert-manager.io/cluster-issuer` annotation, see [Getting a certificate](#getting-a-certificate).
+
 ## Local preview
 
 ```bash
