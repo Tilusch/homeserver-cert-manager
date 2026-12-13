@@ -9,24 +9,22 @@ letsencrypt:
 # Everything under `cert-manager:` is passed to the upstream cert-manager chart.
 cert-manager:
   crds:
-    enabled: true   # install the CRDs with the chart
-    keep: true      # never remove the CRDs (and with them all certificates) on uninstall
+    # Install the CRDs with the chart. The chart's default (`crds.keep`) leaves them in place on
+    # uninstall, and with them all certificates.
+    enabled: true
 
-  replicaCount: 1
   resources:
     requests:
       cpu: 10m
       memory: 32Mi
 
   webhook:
-    replicaCount: 1
     resources:
       requests:
         cpu: 10m
         memory: 32Mi
 
   cainjector:
-    replicaCount: 1
     resources:
       requests:
         cpu: 10m
