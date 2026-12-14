@@ -1,16 +1,12 @@
-# Let's Encrypt ClusterIssuers rendered by templates/cluster-issuers.yaml
 letsencrypt:
   email: til.heini@hotmail.com
-  ingressClassName: traefik     # HTTP-01 solver ingress class (k3s Traefik)
+  ingressClassName: traefik
   issuers:
     letsencrypt-staging: https://acme-staging-v02.api.letsencrypt.org/directory
     letsencrypt-prod: https://acme-v02.api.letsencrypt.org/directory
 
-# Everything under `cert-manager:` is passed to the upstream cert-manager chart.
 cert-manager:
   crds:
-    # Install the CRDs with the chart. The chart's default (`crds.keep`) leaves them in place on
-    # uninstall, and with them all certificates.
     enabled: true
 
   resources:

@@ -8,6 +8,27 @@ values.yaml                    # `letsencrypt:` issuer settings + upstream value
 templates/cluster-issuers.yaml # letsencrypt-staging + letsencrypt-prod, HTTP-01 through Traefik
 ```
 
+## ClusterIssuers
+
+`templates/cluster-issuers.yaml` is a custom template, because the upstream cert-manager chart installs no issuers. It renders one Let's Encrypt ClusterIssuer per entry in `letsencrypt.issuers`, using the HTTP-01 challenge. The issuers are in sync wave 1: Argo CD applies them after the cert-manager chart (wave 0) is healthy, so its webhook is up.
+
+## Values
+
+`values.yaml` holds the settings of the ClusterIssuers under `letsencrypt:`, and under `cert-manager:` only what differs from the defaults of the cert-manager chart. Each value has a row here that says why it is set:
+
+| `values.yaml` | Why it is set |
+|---|---|
+| `letsencrypt.email` | The address of the Let's Encrypt account that both ClusterIssuers use. |
+| `letsencrypt.ingressClassName` | The ingress class of the HTTP-01 solver: Traefik, which comes with k3s. |
+| `letsencrypt.issuers` | One ClusterIssuer per entry, with its ACME server: staging to test, prod for real certificates. |
+| `cert-manager.crds.enabled` | Installs the CRDs with the chart. The chart's default (`crds.keep`) leaves them in place on uninstall, and with them all certificates. |
+| `cert-manager.resources` | ? Requests only. The chart sets none. |
+| `cert-manager.webhook.resources` | ? Requests only. The chart sets none. |
+| `cert-manager.cainjector.resources` | ? Requests only. The chart sets none. |
+| `cert-manager.prometheus.enabled` | ? Turns off the chart's Prometheus integration. |
+
+A row that starts with `?` says what the value does, because nothing records why it is set. The check lets such a row pass and lists it as a warning until somebody fills in the reason.
+
 ## First install
 
 cert-manager needs no Secret from you: it keeps its Let's Encrypt account key in a Secret it creates itself (`<issuer>-account-key`), and the ClusterIssuers need no credentials.
@@ -31,6 +52,22 @@ helm template cert-manager . -n cert-manager
 ```
 
 Commit `Chart.lock`. `charts/*.tgz` is git-ignored.
+
+## Rules
+
+`AGENTS.md` holds the rules that need judgment. It is the same file in every homeserver repo. The rules a program can decide are checked by `rules/check.py` in [homeserver-argocd](https://github.com/Tilusch/homeserver-argocd): the YAML style, no comments, and a row in the table above for every value. To run it, clone homeserver-argocd next to this repo:
+
+```bash
+pip install -r ../homeserver-argocd/rules/requirements.txt
+```
+```bash
+helm dependency build
+```
+```bash
+python3 ../homeserver-argocd/rules/check.py
+```
+
+CI (`.github/workflows/helm-template.yaml`) lints and renders the chart and runs the same check on every pull request, at the commit of homeserver-argocd that the workflow pins. Before that it adds every chart repository from `Chart.yaml`, because `helm dependency build` only downloads from repositories that Helm knows. On a pull request it also renders the chart twice, from the pull request and from its base, and writes what differs into the summary of the run.
 
 ## Upgrading
 
