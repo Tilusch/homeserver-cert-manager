@@ -22,9 +22,9 @@ templates/cluster-issuers.yaml # letsencrypt-staging + letsencrypt-prod, HTTP-01
 | `letsencrypt.ingressClassName` | The ingress class of the HTTP-01 solver: Traefik, which comes with k3s. |
 | `letsencrypt.issuers` | One ClusterIssuer per entry, with its ACME server: staging to test, prod for real certificates. |
 | `cert-manager.crds.enabled` | Installs the CRDs with the chart. The chart's default (`crds.keep`) leaves them in place on uninstall, and with them all certificates. |
-| `cert-manager.resources` | ? Requests only. The chart sets none. |
-| `cert-manager.webhook.resources` | ? Requests only. The chart sets none. |
-| `cert-manager.cainjector.resources` | ? Requests only. The chart sets none. |
+| `cert-manager.resources` | Reserves what the component needs at least. No limit is set, as in every homeserver repo. |
+| `cert-manager.webhook.resources` | Reserves what the component needs at least. No limit is set, as in every homeserver repo. |
+| `cert-manager.cainjector.resources` | Reserves what the component needs at least. No limit is set, as in every homeserver repo. |
 | `cert-manager.prometheus.enabled` | ? Turns off the chart's Prometheus integration. |
 
 A row that starts with `?` says what the value does, because nothing records why it is set. The check lets such a row pass and lists it as a warning until somebody fills in the reason.
