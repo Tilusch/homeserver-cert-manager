@@ -22,9 +22,9 @@ templates/cluster-issuers.yaml # letsencrypt-staging + letsencrypt-prod, HTTP-01
 | `letsencrypt.ingressClassName` | The ingress class of the HTTP-01 solver: Traefik, which comes with k3s. |
 | `letsencrypt.issuers` | One ClusterIssuer per entry, with its ACME server: staging to test, prod for real certificates. |
 | `cert-manager.crds.enabled` | Installs the CRDs with the chart. The chart's default (`crds.keep`) leaves them in place on uninstall, and with them all certificates. |
-| `cert-manager.resources` | Reserves what the component needs at least. No limit is set, as in every homeserver repo. |
-| `cert-manager.webhook.resources` | Reserves what the component needs at least. No limit is set, as in every homeserver repo. |
-| `cert-manager.cainjector.resources` | Reserves what the component needs at least. No limit is set, as in every homeserver repo. |
+| `cert-manager.resources` | Reserves CPU and memory for this component when Kubernetes schedules the pod. |
+| `cert-manager.webhook.resources` | Reserves CPU and memory for this component when Kubernetes schedules the pod. |
+| `cert-manager.cainjector.resources` | Reserves CPU and memory for this component when Kubernetes schedules the pod. |
 | `cert-manager.prometheus.enabled` | ? Turns off the chart's Prometheus integration. |
 
 A row that starts with `?` says what the value does, because nothing records why it is set. The check lets such a row pass and lists it as a warning until somebody fills in the reason.
@@ -55,21 +55,11 @@ Commit `Chart.lock`. `charts/*.tgz` is git-ignored.
 
 ## Rules
 
-`AGENTS.md` holds the rules that need judgment. It is the same file in every homeserver repo. The rules a program can decide are checked by `rules/check.py` in [homeserver-argocd](https://github.com/Tilusch/homeserver-argocd): the YAML style, no comments, and a row in the table above for every value. To run it, clone homeserver-argocd next to this repo:
+Read [AGENTS.md](AGENTS.md) before editing. Include one `Rendered diff:` line in the pull request description. Use `none`, `versions` or the exact list of changed objects, for example `Rendered diff: Deployment cert-manager`. Bot and `renovate/` pull requests default to `versions` and can only declare `none` or `versions`.
 
-```bash
-pip install -r ../homeserver-argocd/rules/requirements.txt
-```
-```bash
-helm dependency build
-```
-```bash
-python3 ../homeserver-argocd/rules/check.py
-```
+CI reports changed field paths. A missing comparison or a mismatch fails the check. See the [shared rules](https://github.com/Tilusch/homeserver-argocd#rules) for version checks, schema validation and secret scanning.
 
-CI (`.github/workflows/helm-template.yaml`) lints and renders the chart and runs the same check on every pull request, at the commit of homeserver-argocd that the workflow pins. Before that it adds every chart repository from `Chart.yaml`, because `helm dependency build` only downloads from repositories that Helm knows. On a pull request it also renders the chart twice, from the pull request and from its base, and writes what differs into a comment on the pull request, for which the workflow has `pull-requests: write`. The description can say in one line what that difference should be (`Rendered diff: none`, `Rendered diff: versions`, or the objects that differ, such as `Rendered diff: Deployment web`), and the run then fails when it is another one. Without the line nothing is checked, except in a pull request from a bot or a `renovate/` branch, which is held to `versions`. It also scans the Git history for secrets and validates the rendered manifests against the schemas of Kubernetes and of the CRDs. The README of homeserver-argocd describes all of it.
-
-The checker changes for this repo only when the commit in the `uses:` line of that workflow changes. Renovate leaves it alone. To move it, put a newer commit of homeserver-argocd's `main` there and copy `AGENTS.md` from homeserver-argocd, in one pull request. The check fails when the two don't belong together.
+Follow the [local verification steps](https://github.com/Tilusch/homeserver-argocd#local-verification) from this repository's root. They use the checker pinned in `.github/workflows/helm-template.yaml`. When updating the workflow pin, copy `AGENTS.md` from the same commit.
 
 ## Upgrading
 
