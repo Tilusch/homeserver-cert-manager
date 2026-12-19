@@ -1,8 +1,3 @@
-{{- /*
-Let's Encrypt ClusterIssuers using the HTTP-01 challenge.
-A custom template, because the upstream cert-manager chart installs no issuers.
-Sync wave 1: applied after the cert-manager chart (wave 0) is healthy, so its webhook is up.
-*/ -}}
 {{- range $name, $server := .Values.letsencrypt.issuers }}
 ---
 apiVersion: cert-manager.io/v1
