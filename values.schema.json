@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["letsencrypt"],
+  "properties": {
+    "letsencrypt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["email", "ingressClassName", "issuers"],
+      "properties": {
+        "email": {"type": "string", "format": "email"},
+        "ingressClassName": {"type": "string", "minLength": 1},
+        "issuers": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {"type": "string", "pattern": "^https://"}
+        }
+      }
+    },
+    "cert-manager": {"type": "object"},
+    "global": {"type": "object"},
+    "tags": {"type": "object"}
+  }
+}
